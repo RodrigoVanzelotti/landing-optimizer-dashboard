@@ -10,7 +10,7 @@ import { PageHeader } from '@/components/page-header';
 import { DataState } from '@/components/data-state';
 import { ExperimentDetail } from '@/components/experiment-detail';
 import { ExperimentStatus } from '@/components/experiment-status';
-import { experimentTypeLabels, experimentStages, experimentStage, experimentExpiry, filterExperiments } from '@/lib/experiments';
+import { experimentTypeLabels, experimentStages, experimentStage, experimentExpiry, experimentRisk, experimentRiskLabels, filterExperiments } from '@/lib/experiments';
 import { useSites } from '@/lib/use-sites';
 import { PersistentPanel, TabLink } from '@/components/persistent-tabs';
 import { InsightPreparationNotice } from '@/components/insight-preparation-notice';
@@ -141,6 +141,9 @@ function ExperimentsList({ siteId, insightId }: { siteId: string; insightId: str
 
   function experimentCard(exp: Experiment, list = false) {
     const column = experimentStage(exp, now);
+    const showStatus = list || (column !== 'expired' && (
+      exp.resultState === 'pending_validation' || ['approved', 'scheduled', 'paused', 'rolled_back', 'killed'].includes(exp.status)
+    ));
     const open = selected === exp.id;
     const expiry = experimentExpiry(exp);
     const age = Math.max(0, Math.floor((now - Date.parse(exp.createdAt)) / 86_400_000));
@@ -156,10 +159,10 @@ function ExperimentsList({ siteId, insightId }: { siteId: string; insightId: str
       </div>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-border pt-2 text-xs tabular-nums">
         <span title={`Criado em ${dateLabel(Date.parse(exp.createdAt))}`} className="text-muted-foreground">{age === 0 ? 'Criado hoje' : `Criado há ${age} ${age === 1 ? 'dia' : 'dias'}`}</span>
-        <span>Risco {exp.riskScore}/100</span>
+        <span>Risco {experimentRiskLabels[experimentRisk(exp.riskScore)].toLocaleLowerCase('pt-BR')}</span>
       </div>
       {expiry !== null && <p className="mt-1 text-xs text-muted-foreground">{column === 'expired' ? 'Venceu em' : 'Válido até'} <time dateTime={new Date(expiry).toISOString()}>{dateLabel(expiry)}</time></p>}
-      <footer className="mt-3 flex justify-end"><ExperimentStatus experiment={exp} now={now} /></footer>
+      {showStatus && <footer className="mt-3 flex justify-end"><ExperimentStatus experiment={exp} now={now} /></footer>}
     </li>;
   }
 
@@ -187,7 +190,7 @@ function ExperimentsList({ siteId, insightId }: { siteId: string; insightId: str
           {legacyReview && <p className="mb-3 text-xs text-muted-foreground">Somente revisões pendentes. Use Limpar filtros para ver a etapa completa.</p>}
           <div className="grid gap-4 pb-3 sm:grid-cols-2 lg:grid-cols-5">
             <div><label htmlFor="experiment-type" className="mb-1.5 block text-xs">Tipo de alteração</label><select id="experiment-type" value={filters.type} onChange={event => updateFilter('type', event.target.value)} className={control}><option value="">Todos os tipos</option>{Object.entries(experimentTypeLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></div>
-            <div><label htmlFor="experiment-risk" className="mb-1.5 block text-xs">Pontuação de risco</label><select id="experiment-risk" value={filters.risk} onChange={event => updateFilter('risk', event.target.value)} className={control}><option value="">Qualquer risco</option><option value="low">Baixo: 0 a 30</option><option value="medium">Médio: 31 a 60</option><option value="high">Alto: 61 a 100</option></select></div>
+            <div><label htmlFor="experiment-risk" className="mb-1.5 block text-xs">Risco</label><select id="experiment-risk" value={filters.risk} onChange={event => updateFilter('risk', event.target.value)} className={control}><option value="">Qualquer risco</option>{Object.entries(experimentRiskLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></div>
             <div><label htmlFor="experiment-origin" className="mb-1.5 block text-xs">Origem</label><select id="experiment-origin" value={filters.origin} onChange={event => updateFilter('origin', event.target.value)} className={control}><option value="">Todas as origens</option><option value="insight">Insight de IA</option><option value="other">Sem insight vinculado</option></select></div>
             <div><label htmlFor="experiment-period" className="mb-1.5 block text-xs">Criado em</label><select id="experiment-period" value={filters.period} onChange={event => updateFilter('period', event.target.value)} className={control}><option value="">Todo o histórico</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option></select></div>
             <div><label htmlFor="experiment-sort" className="mb-1.5 block text-xs">Ordenar por</label><select id="experiment-sort" value={filters.sort} onChange={event => updateFilter('sort', event.target.value)} className={control}><option value="newest">Mais recentes</option><option value="oldest">Mais antigos</option><option value="risk">Maior risco</option><option value="name">Nome de A a Z</option></select></div>

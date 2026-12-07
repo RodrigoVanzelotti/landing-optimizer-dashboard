@@ -37,7 +37,7 @@ export function DeleteSiteDialog({ site, onClose, onDeleted }: { site: Site; onC
     <h2 id="delete-site-title" className="text-xl font-semibold">Excluir site permanentemente?</h2>
     <p className="mt-2 break-words font-medium">{site.name}</p>
     <div id="delete-site-description" className="mt-3 space-y-3 text-sm leading-relaxed">
-      <p>Esta ação não pode ser desfeita. Todos os dados deste site serão excluídos: configurações, metas, eventos, métricas, capturas, insights, experimentos e resultados.</p>
+      <p>Esta ação não pode ser desfeita. Todos os dados deste site serão excluídos: configurações, eventos, métricas, capturas, insights, experimentos e resultados.</p>
       <p>Os tokens de ingestão e as chaves do site serão invalidados na base de dados. A coleta de dados e a entrega de configurações deixarão de funcionar. Remova também o código de rastreamento do seu site.</p>
       <p className="text-muted-foreground">O histórico de atividade deste site será apagado. Manteremos somente o administrador responsável pela exclusão, a data e o ID do site.</p>
     </div>

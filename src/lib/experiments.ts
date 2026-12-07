@@ -24,6 +24,12 @@ export interface ExperimentFilters {
   sort: string;
 }
 
+export const experimentRiskLabels = { low: 'Baixo', medium: 'Médio', high: 'Alto' };
+
+export function experimentRisk(score: number): keyof typeof experimentRiskLabels {
+  return score <= 30 ? 'low' : score <= 60 ? 'medium' : 'high';
+}
+
 export const experimentStages = [
   { id: 'waiting', label: 'Aguardando aprovação', description: 'Propostas para revisar ou iniciar.' },
   { id: 'running', label: 'Em experimentação', description: 'Testes em execução ou pausados.' },
@@ -54,7 +60,7 @@ export function filterExperiments(items: Experiment[], filters: ExperimentFilter
     const created = Date.parse(item.createdAt);
     return (!search || item.name.toLocaleLowerCase('pt-BR').includes(search))
       && (!filters.type || item.type === filters.type)
-      && (!filters.risk || (filters.risk === 'low' ? item.riskScore <= 30 : filters.risk === 'medium' ? item.riskScore > 30 && item.riskScore <= 60 : item.riskScore > 60))
+      && (!filters.risk || filters.risk === experimentRisk(item.riskScore))
       && (!filters.origin || (filters.origin === 'insight' ? !!item.insightId : !item.insightId))
       && (!filters.period || (created <= now && created >= now - Number(filters.period) * 86_400_000));
   }).sort((a, b) => filters.sort === 'name' ? a.name.localeCompare(b.name, 'pt-BR')

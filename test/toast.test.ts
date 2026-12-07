@@ -15,14 +15,14 @@ afterEach(async () => { await act(async () => root.unmount()); host.remove(); })
 
 it('announces success and error without stealing focus and dismisses only the chosen message', async () => {
   const trigger = document.createElement('button'); host.append(trigger); trigger.focus();
-  await act(async () => { toast.success('Meta salva.'); toast.error('Não foi possível publicar. Tente novamente.'); });
-  expect(document.querySelector('[role="status"]')?.textContent).toContain('Meta salva.');
+  await act(async () => { toast.success('Métrica salva.'); toast.error('Não foi possível publicar. Tente novamente.'); });
+  expect(document.querySelector('[role="status"]')?.textContent).toContain('Métrica salva.');
   expect(document.querySelector('[role="alert"]')?.textContent).toContain('Tente novamente.');
   expect(document.activeElement).toBe(trigger);
   const dismiss = document.querySelectorAll<HTMLButtonElement>('button[aria-label="Dispensar notificação"]');
   expect(dismiss).toHaveLength(2);
   await act(async () => dismiss[0].click());
-  expect(document.body.textContent).not.toContain('Meta salva.');
+  expect(document.body.textContent).not.toContain('Métrica salva.');
   expect(document.body.textContent).toContain('Tente novamente.');
 });
 

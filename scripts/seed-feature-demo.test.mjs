@@ -22,6 +22,15 @@ test('fixtures are deterministic, isolated and visibly fictitious', () => {
   }
 });
 
+test('the comparison example explains the decline and offers multiple proposals', () => {
+  const { payload } = data.insights.find(insight => insight.key === 'pending');
+  assert.equal(payload.kpis[0].value, .2);
+  assert.equal(payload.kpis[0].previousValue, .26);
+  assert.equal(payload.analysisPeriod.comparison.to, payload.analysisPeriod.from);
+  assert.match(payload.detail, /26% para 20%/);
+  assert.equal(payload.experimentProposals.length, 2);
+});
+
 test('results have coherent consolidated series and satisfy the actual statistical rules', () => {
   const completed = data.experiments.filter(item => item.resultSnapshot);
   assert.equal(completed.length, 5);

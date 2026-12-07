@@ -16,7 +16,7 @@ vi.mock('../src/lib/use-sites', () => ({ useSites: () => ({
   sites: [{ id: state.siteId, name: 'Site', configVersion: state.version, status: 'active' }], reload: state.reload,
 }) }));
 vi.mock('../src/lib/api', () => ({ api: { get: vi.fn(), post: vi.fn() } }));
-vi.mock('../src/components/goals-manager', () => ({ GoalsManager: ({ onChanged }: { onChanged: () => void }) => React.createElement('section', { id: 'goals' }, React.createElement('button', { onClick: onChanged }, 'Salvar meta')) }));
+vi.mock('../src/components/goals-manager', () => ({ GoalsManager: ({ onChanged }: { onChanged: () => void }) => React.createElement('section', { id: 'goals' }, React.createElement('button', { onClick: onChanged }, 'Salvar métrica')) }));
 
 let host: HTMLDivElement, root: Root;
 beforeEach(() => {

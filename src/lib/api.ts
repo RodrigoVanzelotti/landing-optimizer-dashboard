@@ -231,6 +231,7 @@ export interface Overview {
 }
 
 export type AnalyticsTimeframe = '7d' | '30d' | '6m' | '1y';
+export type AnalyticsDateRange = { start: string; end: string };
 export interface ImpactTotals {
   control: { exposures: number; conversions: number; rate: number | null };
   variants: { exposures: number; conversions: number; rate: number | null };
@@ -238,7 +239,7 @@ export interface ImpactTotals {
 }
 export interface ExperimentImpactReport {
   goal: { id: string; name: string; isFavorite: boolean };
-  timeframe: AnalyticsTimeframe;
+  timeframe: AnalyticsTimeframe | 'custom';
   range: { from: string; to: string; previousFrom: string; previousTo: string };
   coverage: { availableFrom: string; currentComplete: boolean; previousComplete: boolean };
   current: ImpactTotals; previous: ImpactTotals;
@@ -252,14 +253,15 @@ export interface ReportMetrics {
   formCompletionRate: number | null;
 }
 export interface AnalyticsReport {
-  timeframe: AnalyticsTimeframe;
+  timeframe: AnalyticsTimeframe | 'custom';
   timezone: 'UTC'; granularity: 'day' | 'week';
   range: { from: string; to: string; previousFrom: string; previousTo: string };
   coverage: { availableFrom: string; currentComplete: boolean; previousComplete: boolean };
   current: ReportMetrics; previous: ReportMetrics;
   series: { from: string; to: string; previousFrom: string; previousTo: string; current: ReportMetrics | null; previous: ReportMetrics | null }[];
   events: { event: string; count: number }[];
-  sections: { section: string; views: number; deadClicks: number; rageClicks: number; dwellMs: number }[];
+  sections: { section: string; views: number; deadClicks: number; rageClicks: number; dwellMs: number; unsuccessfulClickRate?: number | null }[];
+  previousSections?: { section: string; views: number }[];
 }
 
 export interface VariantResult {

@@ -74,7 +74,7 @@ não se inventa uma atribuição retroativa.
 | --- | --- |
 | Equipe | Convite criado, aceito e revogado; pessoa adicionada, removida ou reativada; perfil alterado |
 | Sites | Cadastro e atualização; origem adicionada/removida; publicação administrativa de configuração |
-| Metas | Criação, atualização e exclusão |
+| Métricas | Criação, atualização e exclusão |
 | Experimentos | Criação, edição, revisão, aprovação/rejeição, agendamento, início, pausa, conclusão, reversão e interrupção |
 | IA | Análise e conversão de sugestão em experimento |
 | Marca | Atualização das diretrizes |

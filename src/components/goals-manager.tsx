@@ -55,7 +55,7 @@ export function GoalsManager({ siteId, onChanged }: { siteId: string; onChanged:
     if (busy) return;
     setError(null);
     if (!name.trim()) {
-      setError('Informe o nome da meta.');
+      setError('Informe o nome da métrica.');
       return;
     }
     if ((kind === 'url' || kind === 'element_visible') && !urlPath.trim()) {
@@ -92,8 +92,8 @@ export function GoalsManager({ siteId, onChanged }: { siteId: string; onChanged:
         ...(matcher ? { matcher } : {}),
       });
       toast.success(kind === 'element_visible'
-        ? 'Meta adicionada. Reabra a página do site para testar com a configuração nova.'
-        : 'Meta adicionada. Novos eventos correspondentes serão contados na meta.');
+        ? 'Métrica adicionada. Reabra a página do site para testar com a configuração nova.'
+        : 'Métrica adicionada. Novos eventos correspondentes serão contados na métrica.');
       onChanged(kind);
       setName('');
       setIsFavorite(false);
@@ -114,7 +114,7 @@ export function GoalsManager({ siteId, onChanged }: { siteId: string; onChanged:
     setError(null);
     try {
       await api.del(`/sites/${siteId}/goals/${goal.id}`);
-      toast.success('Meta excluída.');
+      toast.success('Métrica excluída.');
       onChanged(goal.kind);
       load();
     } catch (e) {
@@ -128,7 +128,7 @@ export function GoalsManager({ siteId, onChanged }: { siteId: string; onChanged:
     try {
       await api.patch(`/sites/${siteId}/goals/${goal.id}`, { isFavorite: !goal.isFavorite });
       setGoals(current => current.map(item => ({ ...item, isFavorite: item.id === goal.id ? !goal.isFavorite : false })));
-      toast.success(goal.isFavorite ? 'Meta favorita removida.' : 'Meta favorita definida. Ela será selecionada por padrão na visão geral deste site.');
+      toast.success(goal.isFavorite ? 'Métrica favorita removida.' : 'Métrica favorita definida. Ela será selecionada por padrão na visão geral deste site.');
       onChanged(goal.kind);
     } catch (e) { toast.error(errorMessage(e)); }
     finally { setBusy(false); }
@@ -136,7 +136,7 @@ export function GoalsManager({ siteId, onChanged }: { siteId: string; onChanged:
 
   return (
     <Card>
-      <CardTitle>Metas de conversão</CardTitle>
+      <CardTitle>Métricas de conversão</CardTitle>
       <p className="mt-1 text-xs text-muted-foreground">
         O que aparece no site depois que a ação dá certo? Use a página ou o elemento de confirmação que já existe no site.
         Se conseguir observar apenas o clique ou o envio, acompanhe a tentativa nas métricas de interação.
@@ -146,8 +146,8 @@ export function GoalsManager({ siteId, onChanged }: { siteId: string; onChanged:
 
 
       <div className="mt-4 space-y-2">
-        {!loaded ? <p className="text-sm text-muted-foreground">Carregando metas…</p> : error && goals.length === 0 ? null : goals.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Nenhuma meta cadastrada.</p>
+        {!loaded ? <p className="text-sm text-muted-foreground">Carregando métricas…</p> : error && goals.length === 0 ? null : goals.length === 0 ? (
+          <p className="text-sm text-muted-foreground">Nenhuma métrica cadastrada.</p>
         ) : (
           goals.map((g) => {
             const summary = matcherSummary(g);
@@ -269,9 +269,9 @@ export function GoalsManager({ siteId, onChanged }: { siteId: string; onChanged:
           {kind === 'element_visible' ? <>Use o <code>data-lo-id</code> de um elemento que só aparece após o sucesso. Se informar o ID do formulário, a confirmação deve aparecer após um envio desse formulário.</> : null}
           {kind === 'form_submit' ? 'Conta tentativas de envio, incluindo solicitações que falham depois. Deixe o seletor vazio para incluir qualquer formulário rastreado ou use o seletor exato de data-lo-id.' : null}
         </p>
-        <Checkbox id={`${fieldId}-favorite`} checked={isFavorite} onChange={setIsFavorite} className="min-h-11 w-full" label="Usar como meta favorita deste site na visão geral" />
+        <Checkbox id={`${fieldId}-favorite`} checked={isFavorite} onChange={setIsFavorite} className="min-h-11 w-full" label="Usar como métrica favorita deste site na visão geral" />
         <Button type="submit" disabled={busy}>
-          {busy ? 'Adicionando…' : 'Adicionar meta'}
+          {busy ? 'Adicionando…' : 'Adicionar métrica'}
         </Button>
       </form>}
     </Card>

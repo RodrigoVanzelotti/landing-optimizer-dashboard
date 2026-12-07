@@ -84,7 +84,7 @@ it('keeps unavailable coverage and absent goals distinct from zero results', asy
   expect(host.textContent).toContain('Histórico parcial');
   goals = [];
   await render('other-site');
-  expect(host.textContent).toContain('Defina o objetivo deste site');
+  expect(host.textContent).toContain('Cadastre uma métrica de conversão');
   expect(host.querySelector('svg')).toBeNull();
 });
 
@@ -114,7 +114,7 @@ it('sets a favorite on an existing goal, preserves the previous value on failure
   vi.mocked(api.patch).mockResolvedValue({});
   await act(async () => [...host.querySelectorAll('button')].find(button => button.textContent === 'Definir como favorita')!.click());
   expect(api.patch).toHaveBeenCalledWith('/sites/site/goals/first', { isFavorite: true });
-  expect(toast.success).toHaveBeenCalledWith(expect.stringContaining('Meta favorita definida'));
+  expect(toast.success).toHaveBeenCalledWith(expect.stringContaining('Métrica favorita definida'));
   vi.mocked(api.patch).mockRejectedValue(new Error('Falha ao salvar'));
   await act(async () => [...host.querySelectorAll('button')].find(button => button.textContent === 'Remover favorita')!.click());
   expect(toast.error).toHaveBeenCalledWith('Falha ao salvar');

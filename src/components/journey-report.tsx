@@ -1,7 +1,8 @@
 'use client';
 
 import { useId, useEffect, useState } from 'react';
-import { api, type AnalyticsTimeframe } from '@/lib/api';
+import { api, type AnalyticsDateRange, type AnalyticsTimeframe } from '@/lib/api';
+import { analyticsPeriodQuery } from '@/lib/analytics';
 import { canEdit } from '@/lib/permissions';
 import { useSession } from '@/lib/session';
 import { Button } from '@/components/ui/button';
@@ -30,8 +31,8 @@ interface JourneyReportData {
 const input = 'min-h-11 w-full rounded-md border border-border bg-background px-3 py-2 text-sm';
 const percent = (fraction: number) => fraction.toLocaleString('pt-BR', { style: 'percent', maximumFractionDigits: 1 });
 
-export function JourneyReport({ siteId, timeframe, refreshKey }: {
-  siteId: string; timeframe: AnalyticsTimeframe; refreshKey: number;
+export function JourneyReport({ siteId, timeframe, dates, refreshKey }: {
+  siteId: string; timeframe: AnalyticsTimeframe; dates?: AnalyticsDateRange; refreshKey: number;
 }) {
   const { role } = useSession();
   const editable = canEdit(role);
@@ -45,17 +46,18 @@ export function JourneyReport({ siteId, timeframe, refreshKey }: {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [copying, setCopying] = useState(false);
-  const key = `${siteId}/${timeframe}/${refreshKey}/${attempt}`;
+  const period = analyticsPeriodQuery(timeframe, dates);
+  const key = `${siteId}/${period}/${refreshKey}/${attempt}`;
   const current = record?.key === key ? record : undefined;
   const report = current?.data;
 
   useEffect(() => {
     let active = true;
-    api.get<JourneyReportData>(`/analytics/journey?siteId=${encodeURIComponent(siteId)}&timeframe=${timeframe}`)
+    api.get<JourneyReportData>(`/analytics/journey?siteId=${encodeURIComponent(siteId)}&${period}`)
       .then(data => { if (active) setRecord({ key, data }); })
       .catch(() => { if (active) setRecord({ key, error: true }); });
     return () => { active = false; };
-  }, [siteId, timeframe, key]);
+  }, [siteId, period, key]);
 
   function edit() {
     if (!report) return;
@@ -115,12 +117,12 @@ export function JourneyReport({ siteId, timeframe, refreshKey }: {
     {editing && <form className="mt-4 grid gap-3" onSubmit={event => { event.preventDefault(); void save(); }}>
       <label htmlFor={`${id}-steps`} className="text-sm font-medium">Etapas em ordem</label>
       <textarea id={`${id}-steps`} className={input} value={routes} onChange={event => setRoutes(event.target.value)} rows={4} aria-describedby={`${id}-help`} />
-      <p id={`${id}-help`} className="text-sm text-muted-foreground">Uma etapa por linha. Use um caminho como /cadastro, uma família como /produto/* ou event:compra_confirmada na última linha para uma meta cadastrada.</p>
+      <p id={`${id}-help`} className="text-sm text-muted-foreground">Uma etapa por linha. Use um caminho como /cadastro, uma família como /produto/* ou event:compra_confirmada na última linha para uma métrica cadastrada.</p>
       <details open={Boolean(report?.journey.globalEvent) || undefined}>
         <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium">Evento global do site</summary>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="grid gap-1 text-sm">Evento do dataLayer<input className={input} value={source} onChange={event => setSource(event.target.value)} placeholder="purchase" maxLength={64} /></label>
-          <label className="grid gap-1 text-sm">Nome da meta de evento<input className={input} value={goal} onChange={event => setGoal(event.target.value)} placeholder="compra_confirmada" maxLength={64} /></label>
+          <label className="grid gap-1 text-sm">Nome da métrica de conversão<input className={input} value={goal} onChange={event => setGoal(event.target.value)} placeholder="compra_confirmada" maxLength={64} /></label>
         </div>
       </details>
       {error && <p role="alert" className="text-sm">{error}</p>}

@@ -14,7 +14,7 @@ import { ExperimentStatus } from '@/components/experiment-status';
 import { ExperimentResultSummary } from '@/components/experiment-result-summary';
 import { Button } from '@/components/ui/button';
 import { DataState } from '@/components/data-state';
-import { experimentTypeLabels, changeOpLabels, experimentExpiry } from '@/lib/experiments';
+import { experimentTypeLabels, changeOpLabels, experimentExpiry, experimentRisk, experimentRiskLabels } from '@/lib/experiments';
 import { goalKindLabels } from '@/lib/goals';
 import { userErrorMessage } from '@/lib/errors';
 
@@ -95,7 +95,7 @@ export function ExperimentDetail({ id, siteId, onChanged }: { id: string; siteId
     if (detail.siteId !== siteId) throw new Error('Este experimento pertence a outro site. Selecione o site correspondente no topo da página.');
     setExp(detail);
     try { setGoals(await api.get<ConversionGoal[]>(`/sites/${detail.siteId}/goals`)); }
-    catch { setGoals(null); setError('Não foi possível carregar as metas. Tente novamente antes de alterá-las.'); }
+    catch { setGoals(null); setError('Não foi possível carregar as métricas. Tente novamente antes de alterá-las.'); }
   }, [id, siteId]);
 
   useEffect(() => { void load().catch(error => setError(userErrorMessage(error))); }, [load]);
@@ -143,7 +143,7 @@ export function ExperimentDetail({ id, siteId, onChanged }: { id: string; siteId
     setError(null);
     try {
       await api.patch(`/experiments/${id}`, { primaryGoalId: goalId || null });
-      toast.success('Meta principal salva.');
+      toast.success('Métrica principal salva.');
       await load();
     } catch (e) { toast.error(userErrorMessage(e)); }
     finally { setBusy(false); }
@@ -228,36 +228,38 @@ export function ExperimentDetail({ id, siteId, onChanged }: { id: string; siteId
             <dd>{experimentTypeLabels[exp.type] ?? 'Outro tipo'}</dd>
           </div>
           <div>
-            <dt className="text-muted-foreground">Pontuação de risco</dt>
-            <dd>{exp.riskScore}/100</dd>
+            <dt className="text-muted-foreground">Risco</dt>
+            <dd>{experimentRiskLabels[experimentRisk(exp.riskScore)]}</dd>
+            <dd className="mt-1 text-xs text-muted-foreground">{exp.insightId ? 'O experimento herda a avaliação de risco do insight de origem.' : 'Estimado pelo tipo e pelo número de alterações e pela parcela de tráfego do teste.'}</dd>
           </div>
           <div>
             <dt className="text-muted-foreground">Alocação de tráfego</dt>
             <dd>{Math.round(exp.allocation * 100)}%</dd>
+            <dd className="mt-1 text-xs text-muted-foreground">Parcela das sessões elegíveis que entra no teste. Essas sessões são distribuídas entre o controle e as variantes.</dd>
           </div>
         </dl>
       </Card>
 
       <Card className="mb-4 shadow-none">
-        <CardTitle>Meta de conversão principal</CardTitle>
+        <CardTitle>Métrica de conversão principal</CardTitle>
         <p className="mt-2 text-sm text-muted-foreground">
-          Os resultados contam cada sessão uma vez por variante após a exposição, para a meta selecionada.
-          Sem uma meta principal, os resultados incluem todas as metas de conversão.
+          Os resultados contam cada sessão uma vez por variante após a exposição, para a métrica selecionada.
+          Sem uma métrica principal, os resultados incluem todas as métricas de conversão.
         </p>
         {editable && !expired && ['draft', 'ai_suggested'].includes(exp.status) ? (
           <form onSubmit={saveGoal} className="mt-3 flex flex-wrap items-end gap-3">
             <div className="flex min-w-0 flex-1 basis-60 flex-col gap-1">
-              <label htmlFor={goalInputId} className="text-sm">Meta</label>
+              <label htmlFor={goalInputId} className="text-sm">Métrica</label>
               <select id={goalInputId} name="primaryGoalId" key={exp.primaryGoalId ?? 'all'} defaultValue={exp.primaryGoalId ?? ''}
                 disabled={busy || goals === null} className="min-h-11 w-full min-w-0 rounded-md border border-border bg-transparent px-3 py-2 text-sm">
-                <option value="">Todas as metas de conversão</option>
+                <option value="">Todas as métricas de conversão</option>
                 {(goals ?? []).map(goal => <option key={goal.id} value={goal.id}>{goal.name} ({goalKindLabels[goal.kind]})</option>)}
               </select>
             </div>
-            <Button type="submit" disabled={busy || goals === null}>Salvar meta principal</Button>
+            <Button type="submit" disabled={busy || goals === null}>Salvar métrica principal</Button>
           </form>
-        ) : <p className="mt-3 break-words text-sm">{exp.primaryGoalId ? goals?.find(goal => goal.id === exp.primaryGoalId)?.name ?? exp.primaryGoalId : 'Todas as metas de conversão'}. Alterações ficam disponíveis antes da revisão.</p>}
-        {goals?.length === 0 ? <p className="mt-2 text-sm">Cadastre metas de conversão na página de instalação do site.</p> : null}
+        ) : <p className="mt-3 break-words text-sm">{exp.primaryGoalId ? goals?.find(goal => goal.id === exp.primaryGoalId)?.name ?? exp.primaryGoalId : 'Todas as métricas de conversão'}. Alterações ficam disponíveis antes da revisão.</p>}
+        {goals?.length === 0 ? <p className="mt-2 text-sm">Cadastre métricas de conversão na página de instalação do site.</p> : null}
       </Card>
     </div>
   );

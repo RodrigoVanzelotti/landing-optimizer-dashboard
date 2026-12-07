@@ -64,19 +64,22 @@ reference. Color and brand palette decisions are deferred; use the existing toke
 ## Navigation and data presentation
 
 - Insights hides demonstration results and has no manual generation action.
-  Cards keep the hypothesis, status and risk visible; a native accordion reveals
-  evidence and linked experiments. Approval and rejection stay outside the accordion.
+  The board shows four exclusive stages: Aguardando aprovação, Experimentos sendo
+  gerados, Experimentos prontos and Rejeitados. Stage controls narrow the board
+  to one stage. Cards keep the hypothesis and risk visible under the stage header.
+  A native accordion reveals evidence, proposed changes and linked experiments.
+  Approval and rejection stay outside the accordion.
   Editors and admins can reject pending insights through an inline confirmation.
-  Status filters distinguish accepted insights (including preparation), experiments
-  being prepared and rejected insights. Rejection preserves linked experiments.
+  Rejection preserves linked experiments.
   Generation throughput belongs to the API/IA layers and will be defined later.
   A registered site without real
   insights shows the message about generation as visitor data is ingested.
   Insight cards render optional KPI, captured-element and expected-impact blocks
   only when supplied. Measured KPI values and periods come from the API snapshot;
-  model interpretations and expected impact are hypotheses. Expandable evidence
-  exposes definitions, denominators and valid prior-period comparisons. Legacy
-  insights without evidence say so; never attach today's metrics to old records.
+  model interpretations and expected impact are hypotheses. Show valid prior-period
+  comparisons beside measured values. Expandable details expose definitions and
+  denominators. Legacy insights without evidence say so; never attach today's
+  metrics to old records.
   Approving an insight authorizes preparation of its experiments, which must be
   ready within 24 hours and inherit the insight's approval. No second experiment
   approval is required. Show preparation, readiness and overdue states in plain
@@ -87,7 +90,7 @@ reference. Color and brand palette decisions are deferred; use the existing toke
   available. Experiments shows preparation status and links back to the insight.
   Refreshing status only reads data and never generates insights.
 
-- Site installation keeps publication below goals, asks for confirmation and
+- Site installation keeps publication below conversion metrics, asks for confirmation and
   shows a local notice after successful edits on that screen. CSP is the final
   collapsed disclosure. This UI does not change API publication or save behavior.
 
@@ -130,9 +133,9 @@ reference. Color and brand palette decisions are deferred; use the existing toke
   Metric definitions and research: [Overview analytics](docs/OVERVIEW_ANALYTICS.md).
 - Overview also compares observed conversion rates for experiment controls and
   variants, using the selected site and the shared analysis period. A site-wide
-  favorite conversion goal initializes the objective selector; a manual choice
-  survives period changes. Editors can set that favorite on goal creation or from
-  existing goals. Each site has at most one favorite, shared across its team.
+  favorite conversion metric initializes the metric selector; a manual choice
+  survives period changes. Editors can set that favorite when adding a metric or from
+  existing metrics. Each site has at most one favorite, shared across its team.
   Show period-weighted control/variant rates, their observed difference in p.p.
   and changes against the preceding equal-duration period when coverage permits.
   The chart accumulates exposures/conversions within the period, counting a
@@ -199,15 +202,15 @@ reference. Color and brand palette decisions are deferred; use the existing toke
   and permit retry without repeating completed approvals. Explain lifecycle actions with hover tooltips and accessible
   descriptions. Label the hypothesis with a lightbulb and Mudança proposta with a
   target icon; omit control cards from proposal details.
-  Show a shared state badge in the pipeline card footer and at the top right of details: amber
-  for waiting/paused/expired, green for approved/running/completed and red for
-  rejected/reverted/interrupted. Always include the state text. Flip changed cards
+  Show the state badge in list cards and at the top right of details. Board cards
+  show it only when it adds information to the column, such as Pausado or Pronto para iniciar.
+  Display experiment risk as Baixo, Médio or Alto in the board, filters and details. Flip changed cards
   vertically around their center for 500ms after confirmed status changes; skip
   the animation for reduced-motion preferences and ordinary filter/view changes.
   While an experiment modal is open, hide UI scrollbars while keeping its content
   scrollable by mouse, touch and keyboard. Restore normal scrollbars on close.
   Opening a card under Resultados disponíveis leads with its main result inside
-  the modal, using the same outcome, goal and evidence as Results. Include Ver mais
+  the modal, using the same outcome, conversion metric and evidence as Results. Include Ver mais
   linking to that experiment's full result; keep unavailable/failed reads explicit.
   Automatically finalize only after
   sufficient evidence; plan for detecting a 10% relative difference and allow a

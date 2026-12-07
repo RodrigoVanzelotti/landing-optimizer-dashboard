@@ -64,6 +64,8 @@ it('renders the six pipeline stages in order with correct cards and a direct res
     expect(host.querySelector(`[aria-labelledby="stage-${stage}"] h3`)?.textContent).toBe(name);
   }
   expect(host.querySelector('[aria-labelledby="stage-waiting"]')?.textContent).toContain('Aprovado · Pronto para iniciar');
+  expect(host.querySelector('#pipeline-card-running footer')).toBeNull();
+  expect(host.querySelector('#pipeline-card-running')?.textContent).toContain('Risco baixo');
   expect(host.querySelector('a[href="/results?experiment=completed"]')).not.toBeNull();
 });
 

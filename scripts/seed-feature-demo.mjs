@@ -21,7 +21,7 @@ export function fixtures({ tenantId, actorId, goalId, now = new Date() }) {
   const end = new Date(now.toISOString().slice(0, 10));
   const ago = days => new Date(+end - days * DAY);
   const insights = [
-    ['pending', 'Clareza na chamada principal', 'Uma chamada que explica o próximo passo pode aumentar os contatos.', 'low'],
+    ['pending', 'Clareza na chamada principal', 'Os cliques em CTA por visualização caíram de 26% para 20%. “Saiba mais” deixa em aberto o que acontece depois do clique. Testar uma chamada que antecipa o próximo passo pode ajudar a recuperar cliques.', 'low'],
     ['risk', 'Mensagem de preço antes do cadastro', 'Explicar o investimento antes do formulário pode reduzir cadastros sem intenção.', 'high'],
     ['preparing', 'Benefícios próximos do formulário', 'Relembrar os benefícios pode facilitar a decisão de enviar o contato.', 'medium'],
     ['overdue', 'Comparação entre os planos', 'Explicar para quem cada plano é indicado pode facilitar a escolha.', 'low'],
@@ -39,11 +39,14 @@ export function fixtures({ tenantId, actorId, goalId, now = new Date() }) {
       expectedImpact: 'Cenário fictício para explorar a interface. Não é uma previsão ou análise de visitantes reais.',
       createdAt: key === 'ready' ? ago(22) : ago(3),
       payload: {
-        title: `Demonstração · ${title}`, detail: `Hipótese fictícia: ${detail}`, synthetic: true, dataset: DATASET,
-        analysisPeriod: { from: ago(33).toISOString(), to: ago(3).toISOString(), timezone: 'UTC', observedFrom: ago(33).toISOString(), partial: false, sessions: 1000, pageViews: 1200 },
-        kpis: [{ key: 'ctaClicksPerView', label: 'Cliques em CTA / visualização (fictício)', value: .2, unit: 'ratio', numerator: 240, denominator: 1200, definition: 'Cenário fictício: 240 cliques divididos por 1.200 visualizações; não representa visitantes únicos.' }],
-        designContext: { selector: '#hero-cta', pagePath: '/', capturedAt: ago(3).toISOString(), text: 'Saiba mais', role: 'cta', observation: 'Exemplo fictício de uma chamada pouco específica.' },
-        experimentProposals: [{ name: 'Chamada mais específica (fictícia)', type: 'cta', selector: '#hero-cta', originalValue: 'Saiba mais', proposedValue: 'Agendar demonstração' }],
+        title: `Demonstração · ${title}`, detail, synthetic: true, dataset: DATASET,
+        analysisPeriod: { from: ago(33).toISOString(), to: ago(3).toISOString(), timezone: 'UTC', observedFrom: ago(33).toISOString(), partial: false, sessions: 1000, pageViews: 1200, ...(key === 'pending' ? { comparison: { from: ago(63).toISOString(), to: ago(33).toISOString() } } : {}) },
+        kpis: [{ key: 'ctaClicksPerView', label: 'Cliques em CTA / visualização (fictício)', value: .2, unit: 'ratio', numerator: 240, denominator: 1200, ...(key === 'pending' ? { previousValue: .26 } : {}), definition: 'Cliques divididos por visualizações de página. Uma mesma pessoa pode clicar mais de uma vez.' }],
+        designContext: { selector: '#hero-cta', pagePath: '/', capturedAt: ago(3).toISOString(), text: 'Saiba mais', role: 'cta', observation: key === 'pending' ? 'Quem quer conhecer o produto pode hesitar se o botão não explica se vai abrir uma página informativa ou iniciar um agendamento.' : 'Exemplo fictício de uma chamada pouco específica.' },
+        experimentProposals: [
+          { name: 'Indicar o agendamento', type: 'cta', selector: '#hero-cta', originalValue: 'Saiba mais', proposedValue: 'Agendar demonstração' },
+          ...(key === 'pending' ? [{ name: 'Antecipar o conteúdo da demonstração', type: 'cta', selector: '#hero-cta', originalValue: 'Saiba mais', proposedValue: 'Ver horários para conhecer o produto' }] : []),
+        ],
       },
     };
   });

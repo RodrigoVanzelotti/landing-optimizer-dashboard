@@ -10,7 +10,7 @@ O cenário contém 735 dias completos, com crescimento, sazonalidade semanal,
 campanhas trimestrais, horários de visita, dispositivos, navegadores e origens.
 Há sessões, visualizações, seções, rolagem, atenção, cliques, frustração, abandono,
 início/envio de formulário e conversões. O formulário usa o mesmo seletor e sessão
-do início ao envio. Existem metas, mapa estrutural, captura PNG com geometria,
+do início ao envio. Existem métricas, mapa estrutural, captura PNG com geometria,
 guardrails, sugestões explicitamente fictícias e quatro experimentos: concluído,
 em execução, aguardando revisão e rascunho. As exposições/conversões alimentam
 os resultados A/B. Nenhum dado pessoal de visitante é gerado.

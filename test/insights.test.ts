@@ -52,7 +52,7 @@ const period = {
   observedFrom: '2026-10-01T00:00:00.000Z', partial: false, sessions: 80, pageViews: 100,
   comparison: { from: '2026-09-01T00:00:00.000Z', to: '2026-10-01T00:00:00.000Z' },
 };
-const clickKpi = { key: 'ctaClicksPerView', label: 'Cliques em CTA / visualização', value: 0.2, previousValue: 0.1, unit: 'ratio' as const, numerator: 20, denominator: 100, definition: 'Eventos de clique divididos por visualizações; não representa visitantes únicos.' };
+const clickKpi = { key: 'ctaClicksPerView', label: 'Cliques em CTA / visualização', value: 0.2, previousValue: 0.26, unit: 'ratio' as const, numerator: 20, denominator: 100, definition: 'Eventos de clique divididos por visualizações; não representa visitantes únicos.' };
 function insight(id: string, payload: InsightSuggestion['payload']): InsightSuggestion {
   return { id, model: 'production', kind: 'cta', riskLevel: 'low', approvedAt: null, experimentsReadyAt: null, experiments: [], expectedImpact: null, payload: { title: `Insight ${id}`, detail: 'Hipótese para testar.', ...payload } };
 }
@@ -72,10 +72,11 @@ it('renders different evidence blocks for each insight and exposes calculations 
   expect(blocks[0].textContent).toContain('80 sessões');
   expect(blocks[0].textContent).toContain('20%');
   expect(blocks[0].textContent).toContain('Base de cálculo: 20 / 100.');
-  expect(blocks[0].textContent).toContain('Período anterior: 10%.');
+  expect(blocks[0].querySelector('dd')?.textContent).toContain('ante 26% no período anterior');
+  expect(blocks[0].querySelector('dd')?.textContent).toContain('-6 p.p.');
+  expect(blocks[1].querySelector('section[aria-label="Elemento relacionado"]')?.textContent).toContain('A chamada pode ser mais específica.');
   const details = blocks[0].querySelector('details')!;
   expect(details.open).toBe(false); details.querySelector('summary')!.click(); expect(details.open).toBe(true);
-  expect(details.textContent).toContain('não comprovam causalidade');
   expect(details.querySelector('a')?.getAttribute('href')).toBe('/overview?tab=data');
 });
 
@@ -97,7 +98,8 @@ it('distinguishes missing values, true zero and partial coverage without showing
   ] })]);
   await act(async () => root.render(React.createElement(InsightsPage)));
   expect(host.textContent).toContain('Cobertura parcial a partir de 15/10/2026');
-  expect([...host.querySelectorAll('dl[aria-label="KPIs relacionados"] dd')].map(node => node.textContent)).toEqual(['Sem dados', '0']);
+  expect([...host.querySelectorAll('dl[aria-label="KPIs relacionados"] dd strong')].map(node => node.textContent)).toEqual(['Sem dados', '0']);
+  expect(host.textContent).toContain('Sem comparação com o período anterior');
   expect(host.textContent).not.toContain('Período anterior:');
 });
 
@@ -114,12 +116,13 @@ it('records approval, explains the 24-hour preparation and lists delivered appro
   await act(async () => { approve.click(); });
   expect(approve.disabled).toBe(true);
   expect(approve.textContent).toContain('Aprovando insight');
-  expect(host.textContent).toContain('os experimentos serão preparados em até 24 horas');
+  expect(host.textContent).toContain('os experimentos ficam prontos para iniciar em até 24 horas');
+  expect(host.querySelectorAll('[aria-label="Propostas de experimento"] li')).toHaveLength(2);
   approve.click(); expect(api.post).toHaveBeenCalledExactlyOnceWith('/ai/suggestions/actionable/approve');
   await act(async () => complete({ approvedAt: '2026-11-21T12:00:00Z', experimentsReadyAt: null, experiments: [] }));
   expect(toast.success).toHaveBeenCalledWith(expect.stringContaining('Insight aprovado'));
   expect(host.textContent).toContain('Seus experimentos estão sendo preparados');
-  expect(host.textContent).toContain('já aprovados e prontos para iniciar');
+  expect(host.querySelector('#insight-actionable [role="status"]')?.textContent).toContain('Prazo: até');
   expect(host.querySelector('section[aria-label="Experimentos deste insight"]')).toBeNull();
   vi.mocked(api.get).mockResolvedValue([{ ...item, approvedAt: '2026-11-21T12:00:00Z', experimentsReadyAt: '2026-11-21T13:00:00Z', experiments: [
     { id: 'first', name: 'Texto do botão', status: 'approved' },
@@ -139,7 +142,7 @@ it('can approve an informational insight for later preparation without inventing
   vi.mocked(api.get).mockResolvedValue([insight('informational', { kpis: [clickKpi] })]);
   vi.mocked(api.post).mockResolvedValue({ approvedAt: '2026-11-21T12:00:00Z', experimentsReadyAt: null, experiments: [] });
   await act(async () => root.render(React.createElement(InsightsPage)));
-  expect(host.textContent).toContain('os experimentos serão preparados em até 24 horas');
+  expect(host.textContent).toContain('os experimentos ficam prontos para iniciar em até 24 horas');
   await act(async () => button('Aprovar insight').click());
   expect(host.textContent).toContain('Seus experimentos estão sendo preparados');
   expect(host.querySelector('section[aria-label="Experimentos deste insight"]')).toBeNull();
@@ -206,15 +209,15 @@ it('shows a recoverable error instead of treating a failed read as an empty resu
   expect(host.textContent).toContain('Os insights serão gerados conforme');
 });
 
-it('keeps the hypothesis, status and risk on the collapsed face and expands evidence', async () => {
+it('keeps the hypothesis and risk on the collapsed card in its status column', async () => {
   vi.mocked(api.get).mockResolvedValue([insight('accordion', { kpis: [clickKpi] })]);
   await act(async () => root.render(React.createElement(InsightsPage)));
   const accordion = host.querySelector('details')!;
   const summary = accordion.querySelector('summary')!;
   expect(accordion.open).toBe(false);
-  expect(summary.querySelector('h2')?.textContent).toBe('Insight accordion');
+  expect(summary.querySelector('h3')?.textContent).toBe('Insight accordion');
   expect(summary.textContent).toContain('Hipótese para testar.');
-  expect(summary.textContent).toContain('Aguardando aprovação');
+  expect(accordion.closest('section')?.querySelector('h2')?.textContent).toBe('Aguardando aprovação');
   expect(summary.textContent).toContain('Risco baixo');
   expect(summary.querySelector('svg')).not.toBeNull();
   expect(summary.querySelector('button')).toBeNull();
@@ -240,7 +243,7 @@ it('confirms rejection in the UI, prevents duplicate submissions and keeps a rej
   expect(api.post).toHaveBeenCalledExactlyOnceWith('/ai/suggestions/reject-me/reject');
   expect(confirm.disabled).toBe(true);
   await act(async () => resolve({ rejectedAt: '2026-11-21T13:00:00Z' }));
-  expect(host.querySelector('summary')?.textContent).toContain('Insight rejeitado');
+  expect(host.querySelector('#insights-stage-rejected')?.closest('section')?.querySelector('#insight-reject-me')).toBeInstanceOf(HTMLElement);
   expect(button('Aprovar insight')).toBeUndefined();
   expect(button('Rejeitar insight')).toBeUndefined();
   expect(host.querySelector('details')).not.toBeNull();
@@ -255,10 +258,10 @@ it('does not show a failed rejection as successful and allows a retry', async ()
   expect(toast.error).toHaveBeenCalledWith(expect.stringContaining('Tente novamente'));
   expect(host.textContent).not.toContain('Database internal error');
   expect(button('Confirmar rejeição').disabled).toBe(false);
-  expect(host.querySelector('summary')?.textContent).toContain('Aguardando aprovação');
+  expect(host.querySelector('#insights-stage-pending')?.closest('section')?.querySelector('#insight-retry')).toBeInstanceOf(HTMLElement);
 });
 
-it('filters accepted, preparing and rejected insights without making extra requests', async () => {
+it('shows each insight in one stage and filters the board without extra requests', async () => {
   vi.mocked(api.get).mockResolvedValue([
     insight('pending', {}),
     { ...insight('preparing', {}), approvedAt: '2026-11-21T12:00:00Z' },
@@ -266,20 +269,21 @@ it('filters accepted, preparing and rejected insights without making extra reque
     { ...insight('rejected', {}), rejectedAt: '2026-11-21T12:00:00Z' },
   ]);
   await act(async () => root.render(React.createElement(InsightsPage)));
-  const shown = () => [...host.querySelectorAll('h2')].map(node => node.textContent);
+  const shown = () => [...host.querySelectorAll('summary h3')].map(node => node.textContent);
   const filter = (label: string) => [...host.querySelectorAll('[aria-pressed]')].find(node => node.textContent?.startsWith(label)) as HTMLButtonElement;
-  await act(async () => filter('Aceitos').click());
-  expect(shown()).toEqual(['Insight preparing', 'Insight ready']);
-  expect(filter('Aceitos').getAttribute('aria-pressed')).toBe('true');
+  expect(shown()).toEqual(['Insight pending', 'Insight preparing', 'Insight ready', 'Insight rejected']);
+  await act(async () => filter('Experimentos sendo gerados').click());
+  expect(shown()).toEqual(['Insight preparing']);
   const notice = host.querySelector('#insight-preparing > div')!;
   expect(notice.textContent).toContain('Seus experimentos estão sendo preparados');
   expect(host.querySelector('#insight-preparing details')?.contains(notice)).toBe(false);
-  await act(async () => filter('Experimentos sendo gerados').click());
-  expect(shown()).toEqual(['Insight preparing']);
+  await act(async () => filter('Experimentos prontos').click());
+  expect(shown()).toEqual(['Insight ready']);
+  expect(filter('Experimentos prontos').getAttribute('aria-pressed')).toBe('true');
   await act(async () => filter('Rejeitados').click());
   expect(shown()).toEqual(['Insight rejected']);
   expect(button('Aprovar insight')).toBeUndefined();
-  await act(async () => filter('Todos os status').click());
+  await act(async () => filter('Todas as etapas').click());
   expect(shown()).toHaveLength(4);
   expect(api.get).toHaveBeenCalledOnce();
 });
@@ -288,8 +292,8 @@ it('shows a distinct empty filter and keeps the status controls available', asyn
   vi.mocked(api.get).mockResolvedValue([insight('pending', {})]);
   await act(async () => root.render(React.createElement(InsightsPage)));
   await act(async () => ([...host.querySelectorAll('[aria-pressed]')].find(node => node.textContent?.startsWith('Rejeitados')) as HTMLButtonElement).click());
-  expect(host.textContent).toContain('Nenhum insight neste status');
-  expect(host.querySelector('[aria-label="Filtrar insights por status"]')).not.toBeNull();
+  expect(host.textContent).toContain('Nenhum insight nesta etapa');
+  expect(host.querySelector('[aria-label="Filtrar insights por etapa"]')).not.toBeNull();
 });
 
 it('discards a previous site read when the selected site changes', async () => {

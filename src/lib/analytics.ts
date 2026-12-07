@@ -1,3 +1,5 @@
+import type { AnalyticsDateRange, AnalyticsTimeframe } from './api';
+
 export interface EventCount { event: string; count: number }
 export interface SectionRow { section: string; views: number; deadClicks: number; rageClicks: number; dwellMs: number }
 
@@ -24,6 +26,10 @@ export function chartPath(values: (number | null)[], maximum: number, width = 72
     connected = true;
     return `${command}${48 + index / Math.max(1, values.length - 1) * (width - 72)},${208 - value / maximum * 184}`;
   }).join(' ');
+}
+
+export function analyticsPeriodQuery(timeframe: AnalyticsTimeframe, dates?: AnalyticsDateRange) {
+  return dates ? new URLSearchParams({ timeframe: 'custom', ...dates }).toString() : `timeframe=${timeframe}`;
 }
 
 export function changeLabel(current: number | null, previous: number | null, rate = false): string {

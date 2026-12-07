@@ -37,7 +37,7 @@ export function ExperimentResultSummary({ id, siteId, status, onStateChanged, sh
       : result === undefined ? <DataState loading title="Consultando o resultado…" />
       : !result || !variants.length ? <DataState title="Resultado ainda indisponível" description="Ainda não há dados de variantes disponíveis para este experimento." />
       : <>
-        <p className="mb-4 mt-2 break-words text-sm text-muted-foreground">Taxa de conversão · {result.goal?.name ?? 'Todas as metas de conversão'}</p>
+        <p className="mb-4 mt-2 break-words text-sm text-muted-foreground">Taxa de conversão · {result.goal?.name ?? 'Todas as métricas de conversão'}</p>
         {result.coverageComplete === false && <p role="status" className="mb-4 text-sm text-muted-foreground">Parte do histórico não está disponível. O experimento não será concluído automaticamente com dados incompletos.</p>}
         <div className="space-y-5">{variants.map((variant, index) => <div key={variant.variantId}><ExperimentOutcome variant={{ ...variant, name: variants.length === 1 ? 'Mudança proposta' : `Mudança proposta ${index + 1}` }} control={control} partial={['running', 'paused'].includes(result.experiment.status)} /><ExperimentTrend report={result} variantId={variant.variantId} /></div>)}</div>
         {result.plan && !result.conclusive && <p className="mt-4 text-xs leading-relaxed text-muted-foreground">Coleta planejada a partir de {result.plan.monthlyVisits.toLocaleString('pt-BR')} visitas mensais: pelo menos {result.plan.minimumPerArm.toLocaleString('pt-BR')} exposições por versão, para detectar uma diferença relativa de 10%. O encerramento também exige evidência suficiente; atingir a amostra mínima não garante uma conclusão.</p>}

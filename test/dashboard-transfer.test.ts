@@ -41,13 +41,18 @@ describe('dashboard transfer', () => {
     expect(markup).toContain('Sem dados');
     expect(markup).not.toMatch(/NaN|Infinity/);
   });
-  it('disables KPI deltas and conversion decomposition for partial history, preserving true form journeys', async () => {
+  it('keeps section shares and failed click rates visible when comparisons are unavailable', async () => {
     const metrics = { pageViews: 1000, sessions: 800, ctaClicks: 200, conversions: 60, formStarts: 100, formCompletions: 70, formSubmits: 80, formCompletionRate: .7 };
     const report: AnalyticsReport = {
       timeframe: '30d', timezone: 'UTC', granularity: 'day',
       range: { from: '2026-10-01T00:00:00Z', to: '2026-10-31T00:00:00Z', previousFrom: '2026-09-01T00:00:00Z', previousTo: '2026-10-01T00:00:00Z' },
       coverage: { currentComplete: true, previousComplete: false, availableFrom: '2026-09-15T00:00:00Z' },
-      current: metrics, previous: metrics, series: [], events: [{ event: 'page_view', count: 1000 }], sections: [],
+      current: metrics, previous: metrics, series: [], events: [{ event: 'page_view', count: 1000 }],
+      sections: [
+        { section: 'Introdução', views: 30, deadClicks: 4, rageClicks: 4, dwellMs: 3000, unsuccessfulClickRate: .25 },
+        { section: 'Oferta', views: 10, deadClicks: 0, rageClicks: 0, dwellMs: 1000 },
+      ],
+      previousSections: [{ section: 'Introdução', views: 40 }],
     };
     vi.mocked(api.get).mockImplementation(async path => path.startsWith('/analytics/journey?')
       ? { journey: { steps: [] }, steps: [], truncated: false }
@@ -60,9 +65,14 @@ describe('dashboard transfer', () => {
       expect(container.textContent).toContain('Histórico parcial');
       expect(container.textContent).toContain('Sem comparação');
       expect(container.textContent).not.toContain('Variação nas conversões');
-      expect(container.textContent).toContain('30 sessões');
-      expect(container.textContent).toContain('sem envio observado');
-      expect(container.querySelectorAll('[data-testid="trend"]')).toHaveLength(2);
+      expect(container.textContent).not.toContain('Conclusão de formulários');
+      expect(container.querySelector('a[href="/experiments"]')).toBeNull();
+      expect(container.querySelectorAll('[data-testid="trend"]')).toHaveLength(1);
+      const row = container.querySelector('tbody tr')!;
+      expect(row.textContent).toContain('75.0%');
+      expect(row.textContent).toContain('25.0%');
+      expect(row.textContent).toContain('Sem comparação');
+      expect(row.textContent).not.toContain('Anterior');
     } finally { await act(async () => root.unmount()); }
   });
   it('saves a route family and a global event from the journey configuration', async () => {

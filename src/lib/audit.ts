@@ -8,7 +8,7 @@ export const auditActionLabels: Record<string, string> = {
   'site.created': 'Site cadastrado', 'site.updated': 'Site atualizado',
   'site.origin_added': 'Origem de site adicionada', 'site.origin_removed': 'Origem de site removida',
   'site.config_published': 'Configuração de site publicada',
-  'goal.created': 'Meta criada', 'goal.updated': 'Meta atualizada', 'goal.deleted': 'Meta excluída',
+  'goal.created': 'Métrica criada', 'goal.updated': 'Métrica atualizada', 'goal.deleted': 'Métrica excluída',
   'guardrail.updated': 'Diretrizes da marca atualizadas',
   'experiment.created': 'Experimento criado', 'experiment.updated': 'Experimento atualizado',
   'experiment.submitted': 'Experimento enviado para revisão', 'experiment.approved': 'Experimento aprovado',
@@ -31,6 +31,6 @@ export const auditActionLabels: Record<string, string> = {
 
 export const auditTargetLabels: Record<string, string> = {
   user: 'Conta', user_membership: 'Acesso à equipe', team_invitation: 'Convite', site: 'Site',
-  site_origin: 'Origem', conversion_goal: 'Meta', brand_guardrail: 'Diretrizes da marca',
+  site_origin: 'Origem', conversion_goal: 'Métrica', brand_guardrail: 'Diretrizes da marca',
   experiment: 'Experimento', ai_suggestion: 'Insight de IA', page_snapshot: 'Captura', tenant: 'Espaço de trabalho',
 };
